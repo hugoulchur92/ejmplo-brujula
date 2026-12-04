@@ -1,0 +1,15 @@
+Brújula de Auditoría - versión instalable (PWA)
+
+Cómo publicar gratis (GitHub Pages):
+1. Crea una cuenta gratuita en github.com.
+2. Crea un repositorio público (por ejemplo: brujula-auditoria).
+3. Sube todos los archivos de esta carpeta (index.html, manifest.json, sw.js, icon.svg).
+4. En Settings > Pages, elige la rama main y guarda. Tendrás un enlace https.
+
+Alternativa: Netlify Drop (app.netlify.com/drop) - arrastra la carpeta y obtienes el enlace.
+
+Instalar en el celular:
+- Android (Chrome): menú ⋮ > "Instalar aplicación".
+- iPhone (Safari): botón Compartir > "Agregar a pantalla de inicio".
+
+Para actualizar la app: cambia CACHE en sw.js (por ejemplo "brujula-v2") al subir cambios.

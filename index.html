@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brújula de Auditoría · ITAF e IIA</title>
+<style>
+:root{--paper:#fbf6ea;--paper2:#f2e9d2;--ink:#2a2420;--teal:#0f4c5c;--teal2:#1c7a8c;--burg:#7a2e3a;--gold:#c99a3b;--muted:#7d7263;--line:#e0d4b8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:28px 14px;background:radial-gradient(circle at 50% 0%,#efe6cf,#d8caa8 70%);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif}
+.ui{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.libro{max-width:1120px;margin:0 auto;background:var(--paper);border-radius:6px;box-shadow:0 30px 60px -25px rgba(40,25,5,.45),0 0 0 1px rgba(90,70,30,.12);overflow:hidden}
+.cubierta{background:linear-gradient(135deg,#0a3440,var(--teal) 55%,var(--teal2));color:#f5e6bb;padding:26px 34px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}
+.cubierta h1{margin:0;font-size:2rem;font-weight:700;letter-spacing:.01em}
+.cubierta p{margin:4px 0 0;opacity:.85;font-style:italic;font-size:.98rem}
+.cuerpo{display:grid;grid-template-columns:330px 1fr;min-height:640px}
+.indice{background:linear-gradient(90deg,var(--paper2),var(--paper) 90%);border-right:2px solid #d6c59c;padding:22px 20px;box-shadow:inset -12px 0 16px -14px rgba(60,40,10,.35);display:flex;flex-direction:column;gap:14px;max-height:760px}
+.indice h2{margin:0;font-size:1.05rem;color:var(--teal);letter-spacing:.04em;text-transform:uppercase}
+.buscar{border:none;border-bottom:2px solid var(--gold);background:transparent;padding:10px 4px;font:inherit;font-size:1rem;color:var(--ink);outline:none;width:100%;transition:border-color .3s}
+.buscar:focus{border-color:var(--teal)}
+.buscar::placeholder{color:#a79a84;font-style:italic}
+.partes{display:flex;gap:6px}
+.parte{flex:1;border:1px solid var(--line);background:#fffdf6;color:var(--muted);padding:7px 6px;border-radius:6px 6px 0 0;cursor:pointer;font:600 .8rem "Segoe UI",system-ui,sans-serif;transition:.2s}
+.parte.act{background:var(--teal);color:#fff;border-color:var(--teal)}
+.lista{overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px;flex:1}
+.entrada{display:grid;grid-template-columns:52px 46px 1fr;gap:8px;align-items:baseline;text-align:left;border:none;background:transparent;padding:9px 8px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--ink);transition:background .2s}
+.entrada:hover{background:#f1e7cd}
+.entrada.sel{background:var(--teal);color:#fbf1d3}
+.entrada .pag{font:.72rem "Segoe UI",system-ui,sans-serif;color:var(--muted)}
+.entrada.sel .pag{color:#c9dfe4}
+.entrada .ec{font-weight:700;font-size:.85rem}
+.entrada .et{font-size:.9rem;line-height:1.3}
+.cuenta{font:.8rem "Segoe UI",system-ui,sans-serif;color:var(--muted)}
+.sin{font-style:italic;color:var(--muted);font-size:.92rem}
+.btn{font:600 .84rem "Segoe UI",system-ui,sans-serif;border:1px solid var(--line);background:#fffdf6;color:var(--teal);padding:8px 13px;border-radius:7px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--teal);background:#fff}
+.btn.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.pri:hover{background:var(--teal2)}
+.btn.bur{color:var(--burg)}
+.pagina{padding:40px 52px 30px;display:flex;flex-direction:column;position:relative;background:linear-gradient(90deg,rgba(0,0,0,.03),transparent 6%)}
+.cuerpo{perspective:1600px}
+.pagina{transform-style:preserve-3d}
+.pagina::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,10,.38),rgba(60,40,10,0) 55%);opacity:0;z-index:3}
+.girar{animation:pasar .9s cubic-bezier(.22,.7,.2,1) both}
+.girar::after{animation:sombra .9s ease}
+@keyframes pasar{0%{opacity:0;transform:rotateY(-75deg);transform-origin:left center;filter:brightness(.8)}55%{opacity:1;filter:brightness(1.02)}100%{opacity:1;transform:rotateY(0deg);transform-origin:left center;filter:none}}
+@keyframes sombra{0%{opacity:1}100%{opacity:0}}
+.girar #titulo{animation:subir .6s .25s ease both}
+.girar #texto{animation:subir .6s .4s ease both}
+@keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pasar{0%{opacity:0;transform:rotateY(-75deg);transform-origin:left center;filter:brightness(.8)}55%{opacity:1;filter:brightness(1.02)}100%{opacity:1;transform:rotateY(0deg);transform-origin:left center;filter:none}}
+.cabeza{display:flex;justify-content:space-between;align-items:center;font:.76rem "Segoe UI",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);gap:10px;flex-wrap:wrap}
+.cabeza b{color:var(--gold)}
+.ornamento{text-align:center;color:var(--gold);font-size:1.2rem;margin:14px 0 6px;letter-spacing:.6em}
+#titulo{font-size:1.9rem;line-height:1.25;margin:6px 0 16px;color:var(--teal);font-weight:700;outline:none}
+#texto{font-size:1.12rem;line-height:1.85;text-align:justify;margin:0;outline:none;hyphens:auto}
+.editando #titulo,.editando #texto{background:#fffbe8;border-radius:6px;padding:6px 10px;box-shadow:inset 0 0 0 1px var(--gold)}
+.kw{margin-top:22px;font:italic .92rem Georgia,serif;color:var(--muted)}
+.badge{display:inline-block;margin-left:8px;font:700 .68rem "Segoe UI",system-ui,sans-serif;background:var(--gold);color:#fff;border-radius:999px;padding:2px 9px;vertical-align:middle;letter-spacing:.05em}
+.acciones{margin-top:auto;padding-top:26px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line)}
+.acciones .der{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.nav{display:flex;justify-content:space-between;margin-top:18px;font:.85rem "Segoe UI",system-ui,sans-serif}
+.nav button{background:none;border:none;color:var(--teal);cursor:pointer;font:inherit;padding:4px 2px;max-width:45%;text-align:left}
+.nav button:hover{text-decoration:underline}
+.aviso{font:.8rem "Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:center;padding:12px 20px 18px;border-top:1px solid var(--line);background:#f7f0dc}
+@media (max-width:860px){
+  .cuerpo{grid-template-columns:1fr}
+  .indice{max-height:none;border-right:0;border-bottom:2px solid #d6c59c}
+  .lista{max-height:260px}
+  .pagina{padding:28px 22px}
+  #titulo{font-size:1.5rem}
+  .cubierta{padding:20px}
+}
+.portada{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center}
+.tarjeta-portada{max-width:640px;width:100%;background:var(--paper);border-radius:10px;border-top:8px solid var(--teal);box-shadow:0 30px 60px -25px rgba(40,25,5,.45);padding:44px 48px;text-align:center;position:relative}
+.tarjeta-portada::after{content:"";position:absolute;inset:10px;border:1px solid var(--line);border-radius:6px;pointer-events:none}
+.fac{margin:0;font:600 .78rem "Segoe UI",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.bienv{margin:18px 0 6px;font-size:2.4rem;color:var(--teal);font-weight:700}
+.sub{margin:0;font-style:italic;color:var(--muted)}
+.asig{margin:20px 0 0;font-size:1.05rem}
+.bloque{margin-top:22px}
+.bloque h3{margin:0 0 8px;font:700 .78rem "Segoe UI",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.bloque ul{list-style:none;padding:0;margin:0}
+.bloque li{padding:4px 0;font-size:1.02rem}
+.bloque p{margin:0;font-size:1.02rem;font-weight:700;color:var(--ink)}
+.ingresar{margin-top:30px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fbf1d3;border:none;padding:15px 44px;border-radius:999px;font:700 1.05rem "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:transform .2s;animation:latir 2.2s ease-in-out infinite}
+.ingresar:hover{transform:translateY(-2px) scale(1.04)}
+@keyframes latir{0%,100%{box-shadow:0 0 0 0 rgba(15,76,92,.45)}50%{box-shadow:0 0 0 14px rgba(15,76,92,0)}}
+.portada{perspective:1400px}
+.salida{animation:salir .75s cubic-bezier(.5,0,.75,0) forwards;transform-origin:left center}
+@keyframes salir{0%{opacity:1;transform:rotateY(0deg)}100%{opacity:0;transform:rotateY(-90deg)}}
+.libro-in{animation:entrar 1s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
+@keyframes entrar{0%{opacity:0;transform:rotateY(70deg)}100%{opacity:1;transform:rotateY(0deg)}}
+@media (max-width:600px){.tarjeta-portada{padding:32px 22px}.bienv{font-size:1.9rem}}
+.parte small{display:inline-block;margin-left:4px;background:#e6dcc3;color:var(--muted);border-radius:999px;padding:0 6px;font-size:.7rem}
+.parte.act small{background:var(--teal2);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fffdf6;color:var(--teal);border-radius:999px;padding:4px 10px;cursor:pointer;font:.78rem "Segoe UI",system-ui,sans-serif;transition:.2s}
+.chip:hover{border-color:var(--teal);background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.asist-btn{position:fixed;right:20px;bottom:20px;z-index:50;border:none;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fbf1d3;padding:13px 20px;border-radius:999px;font:700 .95rem "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px rgba(15,76,92,.7);transition:transform .2s}
+.asist-btn:hover{transform:translateY(-2px)}
+.asist{position:fixed;right:20px;bottom:84px;width:min(360px,calc(100vw - 40px));max-height:65vh;z-index:51;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 50px -18px rgba(40,25,5,.5);display:flex;flex-direction:column;overflow:hidden;animation:subir .35s ease}
+.asist-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--teal);color:#fbf1d3;font-size:.95rem}
+.asist-cab button{background:none;border:none;color:#fbf1d3;font-size:1.3rem;cursor:pointer;line-height:1}
+.asist .log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;font:.9rem/1.45 "Segoe UI",system-ui,sans-serif}
+.msg.bot{background:#fffdf6;border:1px solid var(--line);align-self:flex-start}
+.msg.user{background:var(--teal);color:#fff;align-self:flex-end}
+.opciones{display:flex;flex-direction:column;gap:6px;background:none;border:none;padding:0}
+.opcion{text-align:left;border:1px solid var(--line);background:#fff;color:var(--teal);border-radius:9px;padding:8px 10px;cursor:pointer;font:600 .84rem "Segoe UI",system-ui,sans-serif}
+.opcion:hover{border-color:var(--teal);background:#f0f6fd}
+.asist-pie{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.asist-pie input{flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:.9rem "Segoe UI",system-ui,sans-serif;outline:none;background:#fff}
+.asist-pie input:focus{border-color:var(--teal)}
+.asist-pie button{border:none;background:var(--teal);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 .85rem "Segoe UI",system-ui,sans-serif}
+.despedida{position:fixed;inset:0;z-index:100;background:rgba(10,52,64,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.desp-card{background:var(--paper);border-radius:14px;padding:36px 30px;max-width:380px;text-align:center;box-shadow:0 30px 60px -20px #000;animation:subir .4s ease}
+.desp-card h2{color:var(--teal);margin:8px 0}
+.desp-card p{color:var(--muted);font-size:.95rem}
+.desp-acc{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.ing-acc{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:30px}
+.ing-acc .ingresar{margin-top:0}
+.ing-adm{background:none;border:none;color:var(--muted);cursor:pointer;font:600 .85rem "Segoe UI",system-ui,sans-serif;text-decoration:underline}
+.login{position:fixed;inset:0;z-index:120;background:rgba(10,52,64,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.login .pass{width:100%;margin-top:14px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:1rem "Segoe UI",system-ui,sans-serif;outline:none}
+.login .pass:focus{border-color:var(--teal)}
+.err{color:var(--burg);font:.85rem "Segoe UI",system-ui,sans-serif;min-height:1.2em;margin:8px 0 0}
+.etq{margin:14px 0 6px;font:700 .7rem "Segoe UI",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.campo{background:#fffdf6;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px}
+.campo b{display:block;font:700 .7rem "Segoe UI",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.campo span{font:.9rem/1.4 "Segoe UI",system-ui,sans-serif}
+body:not(.adm) [data-act="editar"],body:not(.adm) [data-act="guardar"],body:not(.adm) [data-act="cancelar"],body:not(.adm) [data-act="restaurar"],body:not(.adm) [data-act="json"],body:not(.adm) #exportarTodo{display:none!important}
+@media (max-width:600px){.ficha{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brújula">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+<section class="portada" id="portada">
+  <div class="tarjeta-portada">
+    <p class="fac">Facultad de Ingeniería de sistemas</p>
+    <h1 class="bienv">¡Bienvenidos!</h1>
+    <p class="sub">Brújula de Auditoría · Normas ITAF e IIA</p>
+    <p class="asig"><b>Asignatura:</b> SEP078 AUDITORÍA DE SISTEMAS</p>
+    <div class="bloque">
+      <h3>Integrantes</h3>
+      <ul>
+        <li>Angie Yheraldine Riascos Bravo</li>
+        <li>Aider Hans Riascos Valencia</li>
+        <li>Leonardo Luis Sierra Amador</li>
+        <li>Hugo Quelal Ulchur</li>
+      </ul>
+    </div>
+    <div class="bloque">
+      <h3>Docente</h3>
+      <p>MAURICIO JAVIER BERTEL DOMÍNGUEZ</p>
+    </div>
+    <div class="ing-acc"><button class="ingresar" id="ingresar">Entrar como usuario →</button><button class="ing-adm ui" id="ingAdm">🔐 Soy administrador</button></div>
+  </div>
+</section>
+<section class="login ui" id="login" hidden>
+  <div class="desp-card">
+    <div style="font-size:2rem">🔐</div>
+    <h2>Acceso de administrador</h2>
+    <p>Solo para editar textos y exportar datos.</p>
+    <input class="pass" type="password" id="loginPass" placeholder="Contraseña" autocomplete="off">
+    <p class="err" id="loginErr"></p>
+    <div class="desp-acc"><button class="btn" id="loginCancel">Cancelar</button><button class="btn pri" id="loginOk">Entrar</button></div>
+  </div>
+</section>
+<section class="despedida ui" id="despedida" hidden>
+  <div class="desp-card">
+    <div style="font-size:2.6rem">🧭</div>
+    <h2>¡Hasta pronto!</h2>
+    <p>Tus ediciones quedan guardadas en este dispositivo. Puedes cerrar esta pestaña o volver cuando quieras.</p>
+    <div class="desp-acc"><button class="btn" id="volver">Volver</button><button class="btn pri" id="cerrarVentana">Cerrar</button></div>
+  </div>
+</section>
+<button class="asist-btn ui" id="asistBtn">💬 Asistente</button>
+<section class="asist ui" id="asist" hidden>
+  <div class="asist-cab"><b>Asistente de búsqueda</b><button id="asistCerrar" aria-label="Cerrar">×</button></div>
+  <div class="log" id="log"></div>
+  <div class="asist-pie"><input id="asistIn" placeholder="Escribe tu pregunta…" autocomplete="off"><button id="asistEnviar">Enviar</button></div>
+</section>
+<div class="libro" id="libro" hidden>
+  <header class="cubierta">
+    <div>
+      <h1>🧭 Brújula de Auditoría</h1>
+      <p>Normas ITAF (ISACA) y Normas Globales del IIA, a una página de distancia</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ui" id="exportarTodo">{ } Exportar todo (JSON)</button><button class="btn ui bur" id="salir">⏻ Salir</button></div>
+  </header>
+
+  <div class="cuerpo">
+    <aside class="indice">
+      <h2>Índice</h2>
+      <input class="buscar" id="buscar" type="search" placeholder="Busca un tema: riesgo, fraude…" autocomplete="off">
+      <div class="partes ui" id="partes">
+        <button class="parte act" data-parte="todos">Todas <small id="n-todos"></small></button>
+        <button class="parte" data-parte="ITAF">ITAF <small id="n-itaf"></small></button>
+        <button class="parte" data-parte="IIA">Normas IIA <small id="n-iia"></small></button>
+      </div>
+      <div class="cuenta ui" id="cuenta"></div>
+      <div class="chips ui">
+        <span>Temas populares:</span>
+        <button class="chip">riesgo</button>
+        <button class="chip">evidencia</button>
+        <button class="chip">independencia</button>
+        <button class="chip">fraude</button>
+        <button class="chip">informe</button>
+        <button class="chip">competencia</button>
+        <button class="chip">seguimiento</button>
+      </div>
+      <nav class="lista" id="lista"></nav>
+    </aside>
+
+    <main class="pagina" id="pagina">
+      <div class="cabeza ui">
+        <span id="capitulo"></span>
+        <span><span id="ref"></span> · <b id="numPag"></b></span>
+      </div>
+      <div class="ornamento">❦ ❦ ❦</div>
+      <h2 id="titulo"></h2>
+      <p class="etq">Objetivo de control</p>
+      <p id="texto"></p>
+      <p class="kw" id="kw"></p>
+      <div class="ficha" id="ficha"></div>
+      <span class="badge ui" id="badge" hidden>EDITADO</span>
+
+      <div class="acciones ui">
+        <button class="btn" data-act="editar">✏️ Editar texto</button>
+        <button class="btn pri" data-act="guardar" hidden>💾 Guardar cambios</button>
+        <button class="btn" data-act="cancelar" hidden>Cancelar</button>
+        <div class="der">
+          <button class="btn bur" data-act="restaurar">↺ Restaurar</button>
+          <button class="btn" data-act="txt">⬇ Texto</button>
+          <button class="btn" data-act="json">{ } JSON</button>
+        </div>
+      </div>
+
+      <div class="nav ui">
+        <button id="prev" data-act="prev">← Anterior</button>
+        <button id="next" data-act="next">Siguiente →</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="aviso ui">Fuente de las normas ITAF: ITAF™ 4.ª edición (ISACA). Principios del IIA verificados con la estructura oficial de las Normas Globales 2024 (5 dominios, 15 principios, 52 normas). Herramienta de estudio. Para citas exactas, consulta siempre las publicaciones oficiales de ISACA (ITAF™) y The IIA.</div>
+</div>
+
+<script>
+const data = [
+  {m:"ITAF",c:"1001",t:"Estatuto de auditoría (Audit Charter)",r:"Documentar el estatuto de auditoría, aprobarlo formalmente con los responsables de gobierno, comunicarlo a la gerencia y revisarlo periódicamente.",k:["estatuto", "mandato", "gobierno"]},
+  {m:"ITAF",c:"1002",t:"Independencia organizacional",r:"La función debe estar libre de conflictos de interés e influencia indebida, con una línea de reporte funcional hacia el consejo.",k:["independencia", "reporte", "consejo"]},
+  {m:"ITAF",c:"1003",t:"Objetividad del auditor (Auditor Objectivity)",r:"Quienes ejecutan la auditoría deben ser objetivos en todos los asuntos relacionados con el trabajo.",k:["objetividad", "independencia", "sesgo"]},
+  {m:"ITAF",c:"1004",t:"Expectativa razonable (Reasonable Expectation)",r:"Antes de aceptar un trabajo, debe existir la expectativa razonable de completarlo, con alcance claro y con la gerencia comprendiendo sus responsabilidades.",k:["expectativa", "alcance", "gerencia"]},
+  {m:"ITAF",c:"1005",t:"Debida diligencia profesional (Due Professional Care)",r:"Aplicar debida diligencia y juicio profesional, conforme al Código de Ética de ISACA.",k:["diligencia", "juicio profesional", "ética"]},
+  {m:"ITAF",c:"1006",t:"Competencia (Proficiency)",r:"El equipo debe tener conocimientos adecuados del tema y mantener su competencia con formación continua.",k:["competencia", "formación", "conocimiento"]},
+  {m:"ITAF",c:"1007",t:"Aseveraciones (Assertions)",r:"Revisar las aseveraciones contra las cuales se evaluará el tema auditado.",k:["aseveraciones", "gerencia", "evaluación"]},
+  {m:"ITAF",c:"1008",t:"Criterios (Criteria)",r:"Seleccionar criterios adecuados y aceptables contra los cuales evaluar el tema, enfocándose en los relevantes.",k:["criterios", "referencia", "evaluación"]},
+  {m:"ITAF",c:"1201",t:"Evaluación de riesgos en la planificación (Risk Assessment in Planning)",r:"Usar un enfoque de evaluación de riesgos apropiado y considerar el riesgo del tema, el riesgo de auditoría y la exposición relacionada.",k:["riesgo", "planificación", "exposición"]},
+  {m:"ITAF",c:"1202",t:"Programación de auditorías (Audit Scheduling)",r:"Establecer un plan estratégico con programas de corto y largo plazo, acordados con los responsables de gobierno y ajustados cuando cambien las condiciones.",k:["programa", "cronograma", "plan estratégico"]},
+  {m:"ITAF",c:"1203",t:"Planificación del trabajo (Engagement Planning)",r:"Planificar cada trabajo según su naturaleza, alcance y objetivos, y documentar un programa de auditoría.",k:["planificación", "alcance", "programa de auditoría"]},
+  {m:"ITAF",c:"1204",t:"Desempeño y supervisión (Performance and Supervision)",r:"Ejecutar el trabajo según el plan aprobado, supervisar al equipo, documentar el proceso y respaldar los hallazgos con análisis de causa raíz.",k:["supervisión", "ejecución", "causa raíz"]},
+  {m:"ITAF",c:"1205",t:"Evidencia (Evidence)",r:"Obtener evidencia suficiente y apropiada para sustentar conclusiones razonables, y conservarla durante el tiempo requerido.",k:["evidencia", "pruebas", "suficiencia"]},
+  {m:"ITAF",c:"1206",t:"Uso del trabajo de otros expertos (Using the Work of Other Experts)",r:"Evaluar la competencia y objetividad de otros expertos, revisar su trabajo y decidir si se confía en él, con pruebas adicionales si hace falta.",k:["expertos", "terceros", "competencia"]},
+  {m:"ITAF",c:"1207",t:"Irregularidades y actos ilegales (Irregularities and Illegal Acts)",r:"Considerar el riesgo de irregularidades y actos ilegales durante el trabajo, y documentarlos y comunicarlos.",k:["fraude", "irregularidades", "actos ilegales"]},
+  {m:"ITAF",c:"1401",t:"Informes (Reporting)",r:"Emitir un informe por cada trabajo, con hallazgos respaldados por evidencia suficiente y apropiada.",k:["informe", "hallazgos", "comunicación"]},
+  {m:"ITAF",c:"1402",t:"Actividades de seguimiento (Follow-up Activities)",r:"Monitorear y reportar periódicamente a los responsables de gobierno el estado de los hallazgos, y revisar los riesgos aceptados.",k:["seguimiento", "acciones correctivas", "riesgo aceptado"]},
+  {m:"IIA",c:"P1",t:"Demostrar integridad (Demonstrate Integrity)",r:"Actuar con honestidad, valor profesional y cumplimiento de las leyes y normas éticas.",k:["integridad","ética","honestidad"]},
+  {m:"IIA",c:"P2",t:"Mantener la objetividad (Maintain Objectivity)",r:"Evitar conflictos de interés y divulgar cualquier deterioro de la objetividad.",k:["objetividad","conflicto de interés"]},
+  {m:"IIA",c:"P3",t:"Demostrar competencia (Demonstrate Competency)",r:"Poseer conocimientos, habilidades y experiencia necesarios, con formación continua.",k:["competencia","formación continua"]},
+  {m:"IIA",c:"P4",t:"Ejercer el debido cuidado profesional (Exercise Due Professional Care)",r:"Aplicar cuidado y escepticismo profesional, cumpliendo las normas en todo momento.",k:["cuidado","escepticismo"]},
+  {m:"IIA",c:"P5",t:"Mantener la confidencialidad (Maintain Confidentiality)",r:"Usar y proteger la información con prudencia, respetando su sensibilidad.",k:["confidencialidad","información","datos"]},
+  {m:"IIA",c:"P6",t:"Estar autorizada por el consejo (Be Authorized by the Board)",r:"La función necesita un mandato formal y un estatuto aprobado por el consejo.",k:["mandato","estatuto","consejo"]},
+  {m:"IIA",c:"P7",t:"Estar posicionada con independencia (Be Positioned Independently)",r:"El director de auditoría debe reportar al consejo y tener independencia organizacional.",k:["independencia","director de auditoría"]},
+  {m:"IIA",c:"P8",t:"Ser supervisada por el consejo (Be Overseen by the Board)",r:"El consejo supervisa la función, sus recursos, la calidad y las evaluaciones externas.",k:["supervisión","consejo","evaluación externa"]},
+  {m:"IIA",c:"P9",t:"Planificar estratégicamente (Plan Strategically)",r:"Entender gobierno, gestión de riesgos y control para elaborar estrategia y plan de auditoría.",k:["estrategia","plan anual","riesgo"]},
+  {m:"IIA",c:"P10",t:"Gestionar los recursos (Manage Resources)",r:"Administrar los recursos financieros, humanos y tecnológicos de forma eficaz.",k:["recursos","presupuesto","tecnología"]},
+  {m:"IIA",c:"P11",t:"Comunicar con eficacia (Communicate Effectively)",r:"Construir relaciones con partes interesadas y comunicar resultados, errores y omisiones.",k:["comunicación","errores","partes interesadas"]},
+  {m:"IIA",c:"P12",t:"Mejorar la calidad (Enhance Quality)",r:"Evaluar internamente la calidad y medir el desempeño para mejorar continuamente.",k:["calidad","KPI","mejora continua"]},
+  {m:"IIA",c:"P13",t:"Planificar eficazmente los trabajos (Plan Engagements Effectively)",r:"Evaluar riesgos del trabajo, definir objetivos, alcance, criterios y programa de trabajo.",k:["planificación","alcance","objetivos"]},
+  {m:"IIA",c:"P14",t:"Ejecutar el trabajo de auditoría (Conduct Engagement Work)",r:"Recopilar, analizar, evaluar y documentar la información, con supervisión adecuada.",k:["evidencia","documentación","análisis"]},
+  {m:"IIA",c:"P15",t:"Comunicar resultados y supervisar acciones (Communicate Engagement Results and Monitor Action Plans)",r:"Emitir la comunicación final y confirmar que las recomendaciones se implementen.",k:["informe final","hallazgos","seguimiento"]}
+];
+
+const fichas = {
+  "1001":{e:"Estatuto de auditoría aprobado formalmente",p:"Revisión documental del estatuto y de su aprobación",r:"Auditoría sin mandato ni autoridad claramente definidos"},
+  "1002":{e:"Organigrama y línea de reporte funcional al consejo",p:"Revisión de organigrama, actas y entrevista al responsable",r:"Presiones o conflictos que afecten los hallazgos"},
+  "1003":{e:"Declaraciones de independencia y de conflictos de interés",p:"Revisión de declaraciones y de la asignación de trabajo",r:"Conclusiones sesgadas o poco confiables"},
+  "1004":{e:"Carta de encargo con alcance y objetivos",p:"Revisión del alcance, de los recursos y del compromiso de la gerencia",r:"Trabajo que no puede completarse o no cumple expectativas"},
+  "1005":{e:"Papeles de trabajo con juicio profesional documentado",p:"Revisión de papeles de trabajo y del escepticismo en las pruebas",r:"Conclusiones erróneas por falta de cuidado"},
+  "1006":{e:"Perfiles, certificaciones y registros de formación",p:"Revisión de competencias del equipo",r:"Trabajo deficiente por falta de conocimiento del tema"},
+  "1007":{e:"Aseveraciones escritas de la gerencia",p:"Revisión y contraste de las aseveraciones con evidencia",r:"Evaluar contra afirmaciones incorrectas o incompletas"},
+  "1008":{e:"Criterios de referencia documentados y aprobados",p:"Verificación de que los criterios sean aceptables y relevantes",r:"Evaluaciones basadas en criterios inadecuados"},
+  "1201":{e:"Matriz de riesgos y mapa de procesos de TI",p:"Revisión de la matriz y entrevistas sobre riesgos",r:"Auditar áreas de bajo riesgo y omitir las críticas"},
+  "1202":{e:"Plan estratégico y cronograma aprobado",p:"Revisión del plan frente a las prioridades de riesgo",r:"Recursos mal asignados y cobertura incompleta"},
+  "1203":{e:"Programa de auditoría por trabajo",p:"Revisión del programa y del alcance aprobado",r:"Trabajo sin foco ni objetivos claros"},
+  "1204":{e:"Registros de supervisión y papeles de trabajo",p:"Revisión de la supervisión y del análisis de causa raíz",r:"Errores de ejecución y hallazgos sin sustento"},
+  "1205":{e:"Registros, logs, configuraciones y muestras",p:"Inspección, observación y re-ejecución",r:"Conclusiones sin sustento verificable"},
+  "1206":{e:"Informes y cualificaciones de terceros expertos",p:"Evaluación de competencia y revisión del trabajo del experto",r:"Confiar en un trabajo de terceros poco competente"},
+  "1207":{e:"Registros de incidentes y denuncias",p:"Análisis de datos (CAATs) e indagación",r:"Fraude o ilegalidad sin detectar"},
+  "1401":{e:"Borrador del informe y papeles de hallazgos",p:"Revisión del informe frente a la evidencia",r:"Decisiones basadas en informes incompletos"},
+  "1402":{e:"Plan de acción y evidencia de cierre",p:"Verificación de la implementación de las acciones",r:"Hallazgos recurrentes sin corregir"},
+  "P1":{e:"Código de ética y declaraciones de integridad",p:"Indagación y revisión de casos reportados",r:"Pérdida de confianza y actos deshonestos"},
+  "P2":{e:"Matriz de conflictos de interés",p:"Revisión de declaraciones y asignaciones",r:"Auditor que evalúa su propio trabajo"},
+  "P3":{e:"Perfiles de competencia y certificados",p:"Revisión documental de formación",r:"Trabajo deficiente por falta de habilidades"},
+  "P4":{e:"Papeles de trabajo y control de calidad",p:"Re-ejecución de pruebas seleccionadas",r:"Errores u omisiones no advertidos"},
+  "P5":{e:"Política de clasificación y acceso a la información",p:"Revisión de permisos y uso de datos",r:"Filtración o uso indebido de información"},
+  "P6":{e:"Mandato y estatuto aprobados por el consejo",p:"Revisión de actas del consejo",r:"Función sin respaldo para actuar"},
+  "P7":{e:"Línea de reporte del director de auditoría",p:"Revisión del organigrama y de las actas",r:"Presiones de la gerencia sobre el auditor"},
+  "P8":{e:"Actas de comités y evaluación externa de calidad",p:"Revisión de actas y del informe externo",r:"Función sin supervisión efectiva"},
+  "P9":{e:"Plan estratégico y metodología de riesgos",p:"Revisión del plan frente a los riesgos",r:"Auditoría desalineada con los riesgos clave"},
+  "P10":{e:"Presupuesto y perfiles de personal",p:"Revisión del presupuesto y de brechas de recursos",r:"Cobertura insuficiente del plan"},
+  "P11":{e:"Comunicaciones y actas con partes interesadas",p:"Revisión de comunicaciones y entrevistas",r:"Mensajes no entendidos o no atendidos"},
+  "P12":{e:"Indicadores de desempeño y evaluaciones internas",p:"Revisión de KPI y encuestas de satisfacción",r:"Calidad en declive sin detección"},
+  "P13":{e:"Plan de trabajo y criterios de evaluación",p:"Revisión de objetivos y alcance aprobados",r:"Trabajo sin foco ni criterios claros"},
+  "P14":{e:"Evidencia suficiente y papeles documentados",p:"Análisis y re-ejecución de pruebas",r:"Conclusiones sin base sólida"},
+  "P15":{e:"Informe final y registro de seguimiento",p:"Verificación de la implementación de recomendaciones",r:"Riesgos no mitigados tras el informe"}
+};
+const KEY = "brujula-auditoria-ediciones";
+let edits = {};
+try { edits = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { edits = {}; }
+const guardarEdiciones = () => { try { localStorage.setItem(KEY, JSON.stringify(edits)); } catch(e) {} };
+
+const $ = id => document.getElementById(id);
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const conTexto = n => edits[n.c] ? {...n, ...edits[n.c]} : n;
+let parte = "todos", busq = "", activo = "1001";
+
+function vista(){
+  const qs = norm(busq.trim()).split(/\s+/).filter(Boolean);
+  return data.filter(n => {
+    if(parte !== "todos" && n.m !== parte) return false;
+    const txt = norm([n.c, n.t, n.r, ...n.k].join(" "));
+    return qs.every(p => txt.includes(p));
+  });
+}
+
+function renderIndice(){
+  const lista = vista();
+  const cont = $("lista");
+  cont.innerHTML = "";
+  if(!lista.length){
+    cont.innerHTML = '<p class="sin">Sin coincidencias. Prueba con “riesgo” o “evidencia”.</p>';
+  }
+  lista.forEach(n => {
+    const b = document.createElement("button");
+    b.className = "entrada ui" + (n.c === activo ? " sel" : "");
+    b.dataset.c = n.c;
+    const etiqueta = n.c.startsWith("P") ? "Pr. " + n.c.slice(1) : n.c;
+    b.innerHTML = `<span class="pag">p. ${data.indexOf(n)+1}</span><span class="ec">${etiqueta}</span><span class="et"></span>`;
+    b.querySelector(".et").textContent = conTexto(n).t;
+    cont.appendChild(b);
+  });
+  $("cuenta").textContent = `${lista.length} de ${data.length} normas`;
+}
+
+function renderPagina(){
+  const n = data.find(x => x.c === activo) || data[0];
+  activo = n.c;
+  const g = conTexto(n), idx = data.indexOf(n), iia = n.m === "IIA";
+  const pag = $("pagina");
+  pag.classList.remove("girar"); void pag.offsetWidth; pag.classList.add("girar");
+  $("capitulo").textContent = iia ? "Normas Globales del IIA" : "ITAF · ISACA";
+  $("ref").textContent = iia ? "Principio " + n.c.slice(1) : "Norma " + n.c;
+  $("numPag").textContent = "Página " + (idx+1);
+  $("titulo").textContent = g.t;
+  $("texto").textContent = g.r;
+  $("kw").textContent = "Palabras clave: " + n.k.join(" · ");
+  const f = fichas[n.c] || {};
+  const fic = $("ficha");
+  fic.innerHTML = "";
+  [["Norma / Numeral", iia ? "Principio " + n.c.slice(1) : "Norma " + n.c],
+   ["Evidencia esperada", f.e],
+   ["Prueba / Técnica", f.p],
+   ["Riesgo asociado", f.r]].forEach(([lab, val]) => {
+    if(!val) return;
+    const d = document.createElement("div");
+    d.className = "campo";
+    const b = document.createElement("b"); b.textContent = lab;
+    const sp = document.createElement("span"); sp.textContent = val;
+    d.appendChild(b); d.appendChild(sp); fic.appendChild(d);
+  });
+  $("badge").hidden = !edits[n.c];
+  $("prev").hidden = idx === 0;
+  $("next").hidden = idx === data.length - 1;
+  if(idx > 0) $("prev").textContent = "← " + data[idx-1].t;
+  if(idx < data.length-1) $("next").textContent = data[idx+1].t + " →";
+  setEditando(false);
+  renderIndice();
+}
+
+function setEditando(on){
+  ["titulo","texto"].forEach(id => $(id).contentEditable = on ? "true" : "false");
+  $("pagina").classList.toggle("editando", on);
+  document.querySelector('[data-act="editar"]').hidden = on;
+  document.querySelector('[data-act="guardar"]').hidden = !on;
+  document.querySelector('[data-act="cancelar"]').hidden = !on;
+  if(on) $("titulo").focus();
+}
+
+function descargarBlob(blob, nombre){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportarJSON(lista, nombre){
+  const obj = {
+    libro: "Brújula de Auditoría · ITAF e IIA",
+    generado: new Date().toISOString(),
+    total: lista.length,
+    normas: lista.map(n => { const g = conTexto(n); return {marco:n.m, codigo:n.c, titulo:g.t, resumen:g.r, palabras_clave:n.k}; })
+  };
+  descargarBlob(new Blob([JSON.stringify(obj, null, 2)], {type:"application/json;charset=utf-8"}), nombre);
+}
+
+function exportarTXT(n){
+  const g = conTexto(n);
+  const texto = `${g.t}\n${n.m} ${n.c}\n\n${g.r}\n\nPalabras clave: ${n.k.join(", ")}\n`;
+  descargarBlob(new Blob([texto], {type:"text/plain;charset=utf-8"}), `norma-${n.c}.txt`);
+}
+
+$("buscar").addEventListener("input", e => { busq = e.target.value; renderIndice(); });
+$("buscar").addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    const v = vista();
+    if(v.length){ activo = v[0].c; renderPagina(); }
+  }
+  if(e.key === "Escape"){ e.target.value = ""; busq = ""; renderIndice(); }
+});
+
+$("partes").addEventListener("click", e => {
+  const b = e.target.closest(".parte"); if(!b) return;
+  document.querySelectorAll(".parte").forEach(x => x.classList.remove("act"));
+  b.classList.add("act");
+  parte = b.dataset.parte;
+  renderIndice();
+});
+
+$("lista").addEventListener("click", e => {
+  const b = e.target.closest(".entrada"); if(!b) return;
+  activo = b.dataset.c;
+  renderPagina();
+  if(window.innerWidth <= 860) $("pagina").scrollIntoView({behavior:"smooth"});
+});
+
+$("pagina").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const n = data.find(x => x.c === activo);
+  const acc = b.dataset.act;
+  if(acc === "editar") setEditando(true);
+  if(acc === "cancelar") { renderPagina(); }
+  if(acc === "guardar"){
+    edits[n.c] = {t: $("titulo").textContent.trim() || n.t, r: $("texto").textContent.trim() || n.r};
+    guardarEdiciones();
+    renderPagina();
+  }
+  if(acc === "restaurar"){
+    delete edits[n.c];
+    guardarEdiciones();
+    renderPagina();
+  }
+  if(acc === "txt") exportarTXT(n);
+  if(acc === "json") exportarJSON([n], `norma-${n.c}.json`);
+  if(acc === "prev" || acc === "next"){
+    const i = data.indexOf(n) + (acc === "next" ? 1 : -1);
+    if(data[i]){ activo = data[i].c; renderPagina(); }
+  }
+});
+
+$("exportarTodo").addEventListener("click", () => exportarJSON(vista(), "normas-auditoria.json"));
+
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.contentEditable !== "true"){
+    e.preventDefault(); $("buscar").focus();
+  }
+});
+
+$("ingresar").addEventListener("click", () => {
+  const p = $("portada");
+  p.classList.add("salida");
+  setTimeout(() => {
+    p.hidden = true;
+    const l = $("libro");
+    l.hidden = false;
+    l.classList.add("libro-in");
+  }, 760);
+});
+
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  $("buscar").value = c.textContent;
+  busq = c.textContent;
+  renderIndice();
+  const v = vista();
+  if(v.length){ activo = v[0].c; renderPagina(); }
+}));
+
+$("n-todos").textContent = data.length;
+$("n-itaf").textContent = data.filter(n => n.m === "ITAF").length;
+$("n-iia").textContent = data.filter(n => n.m === "IIA").length;
+
+const sinonimos = {
+  riesgo:["riesgos","amenaza","amenazas","exposicion"],
+  fraude:["fraudes","robo","engano","irregularidad"],
+  evidencia:["pruebas","prueba","soporte"],
+  independencia:["independiente","objetividad","imparcialidad","conflicto"],
+  informe:["informes","reporte","reportes","comunicar","comunicacion","hallazgos"],
+  competencia:["competencias","habilidades","capacitacion","formacion"],
+  seguimiento:["seguir","correctivas","correctiva","plan de accion"],
+  planificacion:["planificar","plan","programa","cronograma"],
+  etica:["integridad","honestidad","valores"],
+  calidad:["mejora","kpi","desempeno"],
+  consejo:["junta","directorio"],
+  recursos:["presupuesto","personal","tecnologia"]
+};
+const vacias = ["para","sobre","como","cual","cuales","dice","hay","los","las","del","una","uno","con","que","norma","normas","itaf","iia","esta","este","puedo","ayuda","hola","quiero","buscar","tema"];
+const asist = $("asist"), log = $("log");
+
+function burbuja(texto, tipo){
+  const d = document.createElement("div");
+  d.className = "msg " + tipo;
+  d.textContent = texto;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+function responder(pregunta){
+  const p = norm(pregunta).trim();
+  if(!p) return;
+  if(/^(hola|buenas|ayuda|que puedo|como)/.test(p)){
+    burbuja("¡Hola! Escribe un tema o una pregunta, por ejemplo: “¿qué dice sobre el fraude?”. También puedes tocar un tema popular del índice.", "bot");
+    return;
+  }
+  let terminos = [];
+  for(const [clave, lista] of Object.entries(sinonimos)){
+    if([clave, ...lista].some(s => p.includes(norm(s)))) terminos.push(clave);
+  }
+  p.split(/\s+/).filter(w => w.length > 3 && !vacias.includes(w)).forEach(w => terminos.push(w));
+  terminos = [...new Set(terminos.map(norm))];
+  if(!terminos.length){
+    burbuja("No encontré un tema claro. Prueba con palabras como riesgo, fraude, evidencia, informe o independencia.", "bot");
+    return;
+  }
+  const encontrados = data.filter(n => {
+    const txt = norm([n.c, n.t, n.r, ...n.k].join(" "));
+    return terminos.some(t => txt.includes(t));
+  }).slice(0, 4);
+  if(!encontrados.length){
+    burbuja("No hay normas sobre “" + terminos.join(", ") + "”. Intenta con un sinónimo o una palabra más general.", "bot");
+    return;
+  }
+  burbuja("Encontré " + encontrados.length + " norma(s) relacionadas con: " + terminos.join(", ") + ". Toca una para abrirla:", "bot");
+  const cont = document.createElement("div");
+  cont.className = "msg bot opciones";
+  encontrados.forEach(n => {
+    const b = document.createElement("button");
+    b.className = "opcion";
+    const etiqueta = n.m === "IIA" ? "IIA · Principio " + n.c.slice(1) : "ITAF · " + n.c;
+    b.textContent = etiqueta + " — " + n.t;
+    b.dataset.c = n.c;
+    cont.appendChild(b);
+  });
+  log.appendChild(cont);
+  log.scrollTop = log.scrollHeight;
+}
+
+function enviarAsist(){
+  const v = $("asistIn").value.trim();
+  if(!v) return;
+  burbuja(v, "user");
+  $("asistIn").value = "";
+  responder(v);
+}
+
+$("asistBtn").addEventListener("click", () => {
+  asist.hidden = !asist.hidden;
+  if(!asist.hidden){
+    if(!log.children.length) responder("hola");
+    $("asistIn").focus();
+  }
+});
+$("asistCerrar").addEventListener("click", () => { asist.hidden = true; });
+$("asistEnviar").addEventListener("click", enviarAsist);
+$("asistIn").addEventListener("keydown", e => { if(e.key === "Enter") enviarAsist(); });
+log.addEventListener("click", e => {
+  const b = e.target.closest(".opcion"); if(!b) return;
+  activo = b.dataset.c;
+  renderPagina();
+  asist.hidden = true;
+});
+
+async function hashPass(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+const HASH_ADM = "c06950e32794f9d68c934ba7ffe680c37a27b889edbf635d027e083d7eb3e522";
+$("ingAdm").addEventListener("click", () => {
+  $("login").hidden = false;
+  $("loginPass").value = "";
+  $("loginErr").textContent = "";
+  $("loginPass").focus();
+});
+$("loginCancel").addEventListener("click", () => { $("login").hidden = true; });
+async function validarAdm(){
+  let h = "";
+  try { h = await hashPass($("loginPass").value); } catch(e) { $("loginErr").textContent = "Tu navegador no permite validar la contraseña."; return; }
+  if(h === HASH_ADM){
+    document.body.classList.add("adm");
+    $("login").hidden = false;
+    $("login").hidden = true;
+    $("ingresar").click();
+  } else {
+    $("loginErr").textContent = "Contraseña incorrecta.";
+  }
+}
+$("loginOk").addEventListener("click", validarAdm);
+$("loginPass").addEventListener("keydown", e => { if(e.key === "Enter") validarAdm(); });
+
+$("salir").addEventListener("click", () => { $("despedida").hidden = false; });
+$("volver").addEventListener("click", () => { $("despedida").hidden = true; });
+$("cerrarVentana").addEventListener("click", () => {
+  window.close();
+  $("cerrarVentana").textContent = "Puedes cerrar la pestaña";
+});
+
+renderPagina();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}
+</script>
+</body>
+</html>
